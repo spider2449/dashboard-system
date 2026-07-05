@@ -59,8 +59,8 @@ function renderGrid() {
       ${editMode ? `<label class="check-row"><input type="checkbox" class="hide-checkbox" ${isVisible(s.id) ? "checked" : ""}/> 顯示於儀表板</label>` : ""}
       ${!editMode && canViewHistory ? `<div class="card-actions"><button class="history-btn" data-history-id="${s.id}">📈 歷史趨勢</button></div>` : ""}
     `;
-    if (!editMode) {
-      card.addEventListener("click", () => (window.location.href = `/service/${s.id}`));
+    if (!editMode && s.link_url) {
+      card.addEventListener("click", () => window.open(s.link_url, "_blank"));
     }
     if (!editMode && canViewHistory) {
       const historyBtn = card.querySelector(".history-btn");

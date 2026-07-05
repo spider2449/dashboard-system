@@ -109,9 +109,6 @@ body {
 #history-canvas { width: 100%; height: 220px; background: var(--bg); border-radius: 10px; }
 #history-modal { width: 640px; }
 
-.detail-back { margin-bottom: 16px; }
-.detail-back a { color: var(--muted); text-decoration: none; font-size: 14px; }
-.detail-back a:hover { color: var(--text); }
 .service-detail {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
   box-shadow: var(--shadow); max-width: 640px;
