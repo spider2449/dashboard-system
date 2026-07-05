@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}管理後台 - 服務監控 Dashboard{% endblock %}
+{% block content %}
+<div class="admin-tabs">
+  <button class="tab-btn active" data-tab="users">使用者</button>
+  <button class="tab-btn" data-tab="tiers">權限階層</button>
+  <button class="tab-btn" data-tab="groups">服務群組</button>
+  <button class="tab-btn" data-tab="services">服務</button>
+  <button class="tab-btn" data-tab="notifications">通知設定</button>
+  <button class="tab-btn" data-tab="logs">稽核紀錄</button>
+</div>
+
+<section class="tab-panel" id="tab-users">
+  <h2>使用者管理</h2>
+  <table class="admin-table" id="users-table">
+    <thead><tr><th>Email</th><th>顯示名稱</th><th>狀態</th><th>權限階層</th><th>Admin</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="tab-panel hidden" id="tab-tiers">
+  <h2>權限階層</h2>
+  <button class="btn" id="new-tier-btn">+ 新增階層</button>
+  <table class="admin-table" id="tiers-table">
+    <thead><tr><th>名稱</th><th>等級</th><th>能力</th><th>可見群組</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="tab-panel hidden" id="tab-groups">
+  <h2>服務群組</h2>
+  <form class="inline-form" id="group-form">
+    <input type="text" name="name" placeholder="群組名稱" required />
+    <input type="text" name="description" placeholder="描述" />
+    <button type="submit" class="btn">新增群組</button>
+  </form>
+  <table class="admin-table" id="groups-table">
+    <thead><tr><th>名稱</th><th>描述</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="tab-panel hidden" id="tab-services">
+  <h2>服務管理</h2>
+  <button class="btn" id="new-service-btn">+ 新增服務</button>
+  <table class="admin-table" id="services-table">
+    <thead><tr><th>名稱</th><th>群組</th><th>檢測</th><th>目標</th><th>狀態</th><th>啟用</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="tab-panel hidden" id="tab-notifications">
+  <h2>SMTP 設定（Email 通知）</h2>
+  <form class="smtp-form" id="smtp-form">
+    <label>SMTP Host <input type="text" name="host" /></label>
+    <label>Port <input type="number" name="port" value="587" /></label>
+    <label>使用者名稱 <input type="text" name="username" /></label>
+    <label>密碼 <input type="password" name="password" /></label>
+    <label>寄件者 Email <input type="email" name="from_addr" /></label>
+    <label class="check-row"><input type="checkbox" name="use_tls" checked /> 使用 TLS</label>
+    <label class="check-row"><input type="checkbox" name="enabled" /> 啟用 Email 通知</label>
+    <button type="submit" class="btn">儲存 SMTP 設定</button>
+  </form>
+
+  <h2 style="margin-top:28px;">通知管道</h2>
+  <button class="btn" id="new-channel-btn">+ 新增通知管道</button>
+  <table class="admin-table" id="channels-table">
+    <thead><tr><th>名稱</th><th>類型</th><th>目標</th><th>綁定群組</th><th>啟用</th><th>操作</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section class="tab-panel hidden" id="tab-logs">
+  <h2>稽核紀錄</h2>
+  <table class="admin-table" id="logs-table">
+    <thead><tr><th>時間</th><th>操作者</th><th>動作</th><th>目標</th><th>詳情</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<div class="modal-backdrop hidden" id="modal-backdrop">
+  <div class="modal" id="modal-body"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/admin.js"></script>
+{% endblock %}

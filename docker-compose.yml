@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DASHBOARD_SECRET_KEY: ${DASHBOARD_SECRET_KEY:-change-me-in-prod}
+      DASHBOARD_ADMIN_EMAIL: ${DASHBOARD_ADMIN_EMAIL:-admin@example.com}
+      DASHBOARD_ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD:-admin1234}
+    volumes:
+      - dashboard-data:/app/data
+    restart: unless-stopped
+
+  # 若日後改用 PostgreSQL，取消下方註解並改設 DASHBOARD_DATABASE_URL：
+  # postgresql+asyncpg://dashboard:dashboard@db:5432/dashboard
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: dashboard
+  #     POSTGRES_PASSWORD: dashboard
+  #     POSTGRES_DB: dashboard
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   restart: unless-stopped
+
+volumes:
+  dashboard-data:
+  # postgres-data:

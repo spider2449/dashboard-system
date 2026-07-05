@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+dashboard.db
+*.db
+.env
+data/

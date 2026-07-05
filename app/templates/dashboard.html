@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - 服務監控{% endblock %}
+{% block content %}
+<div class="dash-toolbar">
+  <div class="summary" id="summary"></div>
+  <div class="actions">
+    <button class="btn ghost" id="theme-toggle">🌓 主題</button>
+    <button class="btn ghost" id="edit-toggle">✏️ 編輯版面</button>
+  </div>
+</div>
+<div class="card-grid" id="card-grid"></div>
+
+<div class="modal-backdrop hidden" id="history-backdrop">
+  <div class="modal" id="history-modal">
+    <h3 id="history-title"></h3>
+    <div class="history-stats" id="history-stats"></div>
+    <canvas id="history-canvas" width="600" height="220"></canvas>
+    <div class="modal-actions">
+      <button class="btn ghost" id="history-close">關閉</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/dashboard.js"></script>
+{% endblock %}

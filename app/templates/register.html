@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}註冊 - 服務監控 Dashboard{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form class="auth-card" id="register-form">
+    <h1>註冊帳號</h1>
+    <label>顯示名稱
+      <input type="text" name="display_name" required />
+    </label>
+    <label>Email
+      <input type="email" name="email" required autocomplete="username" />
+    </label>
+    <label>密碼（至少 6 碼）
+      <input type="password" name="password" required minlength="6" autocomplete="new-password" />
+    </label>
+    <div class="error" id="error-box"></div>
+    <div class="success" id="success-box"></div>
+    <button type="submit">註冊</button>
+    <p class="auth-switch">已有帳號？<a href="/login">登入</a></p>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/auth.js"></script>
+{% endblock %}

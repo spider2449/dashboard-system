@@ -1,0 +1,7 @@
+.venv
+__pycache__
+*.pyc
+dashboard.db
+.git
+SPEC.md
+README.md

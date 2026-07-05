@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+aiosqlite
+bcrypt
+python-jose[cryptography]
+python-multipart
+httpx
+apscheduler
+jinja2
