@@ -64,6 +64,35 @@ async def list_services(user: User = Depends(get_current_user), db: AsyncSession
     return out
 
 
+@router.get("/services/{service_id}")
+async def get_service(service_id: int, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    service = await db.get(Service, service_id)
+    if service is None or not service.enabled:
+        raise HTTPException(status_code=404, detail="服務不存在")
+    allowed = await visible_group_ids(user, db)
+    if allowed is not None and service.group_id not in allowed:
+        raise HTTPException(status_code=403, detail="無權檢視此服務")
+
+    group = await db.get(ServiceGroup, service.group_id)
+    uptime_pct = await compute_uptime(db, service.id)
+    return {
+        "id": service.id,
+        "name": service.name,
+        "description": service.description,
+        "icon": service.icon,
+        "group_id": service.group_id,
+        "group_name": group.name if group else "",
+        "check_type": service.check_type,
+        "target": service.target if user.is_admin else None,
+        "interval_sec": service.interval_sec,
+        "link_url": service.link_url,
+        "current_status": service.current_status,
+        "last_checked_at": service.last_checked_at,
+        "last_response_ms": service.last_response_ms,
+        "uptime_24h": uptime_pct,
+    }
+
+
 async def compute_uptime(db: AsyncSession, service_id: int) -> float | None:
     since = dt.datetime.utcnow() - dt.timedelta(hours=24)
     result = await db.execute(

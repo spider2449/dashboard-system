@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}服務詳情 - 服務監控 Dashboard{% endblock %}
+{% block content %}
+<div class="detail-back">
+  <a href="/">← 回首頁</a>
+</div>
+<div id="service-detail" class="service-detail">載入中…</div>
+{% endblock %}
+{% block scripts %}
+<script>window.SERVICE_ID = {{ service_id }};</script>
+<script src="/static/service_detail.js"></script>
+{% endblock %}

@@ -109,6 +109,20 @@ body {
 #history-canvas { width: 100%; height: 220px; background: var(--bg); border-radius: 10px; }
 #history-modal { width: 640px; }
 
+.detail-back { margin-bottom: 16px; }
+.detail-back a { color: var(--muted); text-decoration: none; font-size: 14px; }
+.detail-back a:hover { color: var(--text); }
+.service-detail {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+  box-shadow: var(--shadow); max-width: 640px;
+}
+.service-detail .detail-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.service-detail .detail-head h2 { margin: 0; font-size: 20px; }
+.service-detail .detail-desc { color: var(--muted); margin: 12px 0 20px; }
+.service-detail .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.service-detail .detail-grid .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.service-detail .detail-grid > div { font-size: 14px; }
+
 .admin-tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
 .tab-btn { padding: 10px 16px; border: none; background: transparent; cursor: pointer; color: var(--muted); font-size: 14px; border-bottom: 2px solid transparent; }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
@@ -117,7 +131,7 @@ body {
 .admin-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); margin-top: 12px; }
 .admin-table th, .admin-table td { padding: 10px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
 .admin-table th { color: var(--muted); font-weight: 600; background: var(--bg); }
-.admin-table button { margin-right: 6px; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.admin-table button { margin-right: 6px; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 .admin-table button:hover { background: var(--bg); }
 .inline-form { display: flex; gap: 8px; margin-bottom: 8px; }
 .smtp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); align-items: end; }

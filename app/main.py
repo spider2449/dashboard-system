@@ -38,6 +38,11 @@ app.include_router(admin.router)
 app.include_router(dashboard.router)
 
 
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 @app.get("/login")
 async def login_page(request: Request):
     return templates.TemplateResponse(request, "login.html")
@@ -53,6 +58,13 @@ async def dashboard_page(request: Request, user=Depends(get_optional_user)):
     if user is None or user.status != "active":
         return RedirectResponse("/login")
     return templates.TemplateResponse(request, "dashboard.html")
+
+
+@app.get("/service/{service_id}")
+async def service_detail_page(service_id: int, request: Request, user=Depends(get_optional_user)):
+    if user is None or user.status != "active":
+        return RedirectResponse("/login")
+    return templates.TemplateResponse(request, "service_detail.html", {"service_id": service_id})
 
 
 @app.get("/admin")
