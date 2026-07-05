@@ -26,6 +26,43 @@ docker compose up -d --build
 
 若要改用 PostgreSQL：取消 `docker-compose.yml` 中 `db` 服務與 `postgres-data` volume 的註解，並設定 `DASHBOARD_DATABASE_URL=postgresql+asyncpg://dashboard:dashboard@db:5432/dashboard`（需另外安裝 `asyncpg`）。
 
+## 原生部署（非 Docker）
+
+### Linux（systemd）
+
+```bash
+sudo ./deploy/linux/install.sh /opt/dashboard-system
+```
+
+會建立 `dashboard` 系統使用者、複製專案到指定目錄、建立虛擬環境並安裝相依套件、產生 `.env`（記得修改 `DASHBOARD_SECRET_KEY`），並註冊/啟動 `dashboard.service`（systemd）。
+
+```bash
+systemctl status dashboard.service   # 查看狀態
+journalctl -u dashboard.service -f   # 查看即時日誌
+```
+
+### Windows
+
+本機手動啟動（前景執行）：
+
+```powershell
+./deploy/windows/start.ps1 -Port 8000
+```
+
+安裝為 Windows 服務（背景常駐，需先安裝 [NSSM](https://nssm.cc/) 並以系統管理員身分執行 PowerShell）：
+
+```powershell
+./deploy/windows/install-service.ps1 -NssmPath C:\tools\nssm.exe
+```
+
+會建立虛擬環境、安裝相依套件、產生 `.env.ps1`（記得修改 `DASHBOARD_SECRET_KEY`），並註冊/啟動名為 `DashboardSystem` 的 Windows 服務。管理服務：
+
+```powershell
+nssm status DashboardSystem
+nssm stop DashboardSystem
+nssm remove DashboardSystem confirm
+```
+
 ## 預設管理員帳號
 
 - Email: `admin@example.com`

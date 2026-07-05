@@ -1,0 +1,16 @@
+[Unit]
+Description=Service Monitoring Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=dashboard
+Group=dashboard
+WorkingDirectory=/opt/dashboard-system
+EnvironmentFile=/opt/dashboard-system/.env
+ExecStart=/opt/dashboard-system/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
