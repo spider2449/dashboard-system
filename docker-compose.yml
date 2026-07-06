@@ -11,7 +11,7 @@ services:
       - dashboard-data:/app/data
     restart: unless-stopped
 
-  # 若日後改用 PostgreSQL，取消下方註解並改設 DASHBOARD_DATABASE_URL：
+  # If switching to PostgreSQL later, uncomment below and set DASHBOARD_DATABASE_URL:
   # postgresql+asyncpg://dashboard:dashboard@db:5432/dashboard
   # db:
   #   image: postgres:16-alpine

@@ -4,7 +4,7 @@ async function apiFetch(url, options = {}) {
     ...options,
   });
   if (!res.ok) {
-    let detail = "發生錯誤";
+    let detail = "An error occurred";
     try {
       const data = await res.json();
       detail = data.detail || detail;
@@ -32,10 +32,10 @@ async function renderNav() {
   if (!nav) return;
   try {
     const me = await apiFetch("/api/auth/me");
-    let html = `<a href="/">儀表板</a>`;
-    if (me.is_admin) html += `<a href="/admin">管理後台</a>`;
+    let html = `<a href="/">Dashboard</a>`;
+    if (me.is_admin) html += `<a href="/admin">Admin</a>`;
     html += `<span style="color:var(--muted);font-size:13px;">${me.display_name}</span>`;
-    html += `<button id="nav-logout">登出</button>`;
+    html += `<button id="nav-logout">Logout</button>`;
     nav.innerHTML = html;
     document.getElementById("nav-logout").onclick = async () => {
       await apiFetch("/api/auth/logout", { method: "POST" });
@@ -43,7 +43,7 @@ async function renderNav() {
     };
     if (me.theme) applyTheme(me.theme);
   } catch (e) {
-    nav.innerHTML = `<a href="/login">登入</a><a href="/register">註冊</a>`;
+    nav.innerHTML = `<a href="/login">Login</a><a href="/register">Register</a>`;
   }
 }
 

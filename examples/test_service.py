@@ -1,16 +1,16 @@
 """
-簡易測試服務，供 Dashboard 監控功能測試用。
+A simple test service for testing the Dashboard's monitoring feature.
 
-啟動：
+Start:
     python examples/test_service.py [port]
-    (預設 port 9000)
+    (default port 9000)
 
-端點：
-    GET /health   -> 200 OK（正常時），或 503（模擬故障時）
-    GET /toggle   -> 切換正常/故障狀態，回傳目前狀態
-    GET /slow     -> 延遲 3 秒才回應，可用來測試逾時 (timeout_sec)
+Endpoints:
+    GET /health   -> 200 OK (when healthy), or 503 (when simulating failure)
+    GET /toggle   -> toggle healthy/failed state, returns current state
+    GET /slow     -> delays 3 seconds before responding, useful for testing timeouts (timeout_sec)
 
-在 Dashboard 新增服務時可用：
+Use these when adding a service in the Dashboard:
     check_type = http
     target      = http://127.0.0.1:9000/health
     expected_status = 200
@@ -56,8 +56,8 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 9000
     server = HTTPServer(("127.0.0.1", port), Handler)
-    print(f"測試服務啟動於 http://127.0.0.1:{port}")
-    print(f"  健康檢查: http://127.0.0.1:{port}/health")
-    print(f"  切換故障: http://127.0.0.1:{port}/toggle")
-    print(f"  模擬逾時: http://127.0.0.1:{port}/slow")
+    print(f"Test service started at http://127.0.0.1:{port}")
+    print(f"  Health check: http://127.0.0.1:{port}/health")
+    print(f"  Toggle failure: http://127.0.0.1:{port}/toggle")
+    print(f"  Simulated timeout: http://127.0.0.1:{port}/slow")
     server.serve_forever()

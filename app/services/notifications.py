@@ -1,14 +1,17 @@
+"""Status change notifications: send email / webhook via the notification channels bound to a service group."""
+
 import asyncio
 import smtplib
 from email.mime.text import MIMEText
 
 import httpx
-from sqlalchemy import select
 
 from app.database import SessionLocal
-from app.models import NotificationChannel, NotificationChannelGroupMap, Service, SmtpSettings
+from app.models import SmtpSettings
+from app.repositories import notifications as notification_repo
+from app.repositories import services as service_repo
 
-# 只有這些狀態轉換代表「事件」值得通知；忽略 up<->degraded 之間的抖動
+# Only these status transitions count as an "event" worth notifying; ignore up<->degraded jitter
 NOTIFIABLE_TRANSITIONS = {
     ("up", "down"),
     ("degraded", "down"),
@@ -36,7 +39,7 @@ async def send_email(smtp: SmtpSettings, to_addrs: list[str], subject: str, body
     try:
         await asyncio.to_thread(_send_email_sync, smtp, to_addrs, subject, body)
     except Exception:
-        pass  # 通知失敗不應影響監控主流程
+        pass  # Notification failure should not affect the main monitoring flow
 
 
 async def send_webhook(url: str, payload: dict) -> None:
@@ -52,24 +55,18 @@ async def dispatch_status_notification(service_id: int, group_id: int, from_stat
         return
 
     async with SessionLocal() as db:
-        service = await db.get(Service, service_id)
+        service = await service_repo.get(db, service_id)
         if service is None:
             return
 
-        result = await db.execute(
-            select(NotificationChannel)
-            .join(NotificationChannelGroupMap, NotificationChannelGroupMap.channel_id == NotificationChannel.id)
-            .where(NotificationChannelGroupMap.group_id == group_id, NotificationChannel.enabled.is_(True))
-        )
-        channels = result.scalars().all()
+        channels = await notification_repo.enabled_channels_for_group(db, group_id)
         if not channels:
             return
 
-        smtp_result = await db.execute(select(SmtpSettings).limit(1))
-        smtp = smtp_result.scalar_one_or_none()
+        smtp = await notification_repo.get_smtp(db)
 
-        subject = f"[服務監控] {service.name} 狀態變化：{from_status} → {to_status}"
-        body = f"服務：{service.name}\n狀態變化：{from_status} → {to_status}\n目標：{service.target}"
+        subject = f"[Service Monitor] {service.name} status changed: {from_status} → {to_status}"
+        body = f"Service: {service.name}\nStatus change: {from_status} → {to_status}\nTarget: {service.target}"
         payload = {
             "service_id": service.id,
             "service_name": service.name,

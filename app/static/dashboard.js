@@ -4,12 +4,12 @@ let editMode = false;
 let draggingId = null;
 let canViewHistory = false;
 
-const STATUS_LABEL = { up: "正常", down: "異常", degraded: "降級", unknown: "未知" };
+const STATUS_LABEL = { up: "Up", down: "Down", degraded: "Degraded", unknown: "Unknown" };
 
 function fmtTime(iso) {
-  if (!iso) return "尚未檢測";
+  if (!iso) return "Not checked yet";
   const d = new Date(iso);
-  return d.toLocaleString("zh-TW", { hour12: false });
+  return d.toLocaleString("en-US", { hour12: false });
 }
 
 function orderedServices() {
@@ -32,7 +32,7 @@ function renderSummary() {
   const up = services.filter((s) => s.current_status === "up").length;
   const down = services.filter((s) => s.current_status === "down").length;
   document.getElementById("summary").innerHTML =
-    `<span>總數 <b>${total}</b></span><span>正常 <b style="color:var(--up)">${up}</b></span><span>異常 <b style="color:var(--down)">${down}</b></span>`;
+    `<span>Total <b>${total}</b></span><span>Up <b style="color:var(--up)">${up}</b></span><span>Down <b style="color:var(--down)">${down}</b></span>`;
 }
 
 function renderGrid() {
@@ -52,12 +52,12 @@ function renderGrid() {
       </div>
       <div class="group-tag">${s.group_name || ""}</div>
       <div class="meta">
-        <span>回應 ${s.last_response_ms ?? "—"} ms</span>
+        <span>Response ${s.last_response_ms ?? "—"} ms</span>
         <span>24h Uptime ${uptime}</span>
       </div>
       <div class="meta"><span>${fmtTime(s.last_checked_at)}</span></div>
-      ${editMode ? `<label class="check-row"><input type="checkbox" class="hide-checkbox" ${isVisible(s.id) ? "checked" : ""}/> 顯示於儀表板</label>` : ""}
-      ${!editMode && canViewHistory ? `<div class="card-actions"><button class="history-btn" data-history-id="${s.id}">📈 歷史趨勢</button></div>` : ""}
+      ${editMode ? `<label class="check-row"><input type="checkbox" class="hide-checkbox" ${isVisible(s.id) ? "checked" : ""}/> Show on dashboard</label>` : ""}
+      ${!editMode && canViewHistory ? `<div class="card-actions"><button class="history-btn" data-history-id="${s.id}">📈 History Trend</button></div>` : ""}
     `;
     if (!editMode && s.link_url) {
       card.addEventListener("click", () => window.open(s.link_url, "_blank"));
@@ -112,9 +112,9 @@ async function loadData() {
 const STATUS_COLOR = { up: "#22c55e", down: "#ef4444", degraded: "#f59e0b", unknown: "#9ca3af" };
 
 async function openHistoryModal(service) {
-  document.getElementById("history-title").textContent = `${service.name} — 過去 24 小時`;
+  document.getElementById("history-title").textContent = `${service.name} — Last 24 hours`;
   document.getElementById("history-backdrop").classList.remove("hidden");
-  document.getElementById("history-stats").innerHTML = "載入中…";
+  document.getElementById("history-stats").innerHTML = "Loading…";
   const canvas = document.getElementById("history-canvas");
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -123,12 +123,12 @@ async function openHistoryModal(service) {
   try {
     rows = await apiFetch(`/api/services/${service.id}/history`);
   } catch (e) {
-    document.getElementById("history-stats").textContent = `無法載入歷史紀錄：${e.message}`;
+    document.getElementById("history-stats").textContent = `Failed to load history: ${e.message}`;
     return;
   }
 
   if (rows.length === 0) {
-    document.getElementById("history-stats").textContent = "此區間尚無檢測紀錄";
+    document.getElementById("history-stats").textContent = "No check records in this period";
     return;
   }
 
@@ -138,7 +138,7 @@ async function openHistoryModal(service) {
   const avgMs = responseTimes.length ? Math.round(responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length) : "—";
   const maxMs = responseTimes.length ? Math.max(...responseTimes) : "—";
   document.getElementById("history-stats").innerHTML =
-    `<span>檢測次數 <b>${rows.length}</b></span><span>Uptime <b>${uptimePct}%</b></span><span>平均回應 <b>${avgMs} ms</b></span><span>最高回應 <b>${maxMs} ms</b></span>`;
+    `<span>Checks <b>${rows.length}</b></span><span>Uptime <b>${uptimePct}%</b></span><span>Avg Response <b>${avgMs} ms</b></span><span>Max Response <b>${maxMs} ms</b></span>`;
 
   drawHistoryChart(canvas, ctx, rows);
 }
@@ -209,7 +209,7 @@ document.getElementById("edit-toggle").addEventListener("click", async () => {
     });
   }
   editMode = !editMode;
-  document.getElementById("edit-toggle").textContent = editMode ? "✅ 完成編輯" : "✏️ 編輯版面";
+  document.getElementById("edit-toggle").textContent = editMode ? "✅ Done Editing" : "✏️ Edit Layout";
   renderGrid();
 });
 
@@ -251,7 +251,7 @@ function connectWebSocket() {
 
 loadData().then(connectWebSocket);
 
-// polling 作為 WebSocket 的退化方案，順便刷新 24h uptime 等非即時欄位
+// Polling acts as a degraded fallback for WebSocket, and also refreshes non-real-time fields like 24h uptime
 setInterval(async () => {
   if (editMode) return;
   services = await apiFetch("/api/services");

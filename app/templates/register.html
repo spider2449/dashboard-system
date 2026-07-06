@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block title %}註冊 - 服務監控 Dashboard{% endblock %}
+{% block title %}Sign Up - Service Monitoring Dashboard{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <form class="auth-card" id="register-form">
-    <h1>註冊帳號</h1>
-    <label>顯示名稱
+    <h1>Create Account</h1>
+    <label>Display Name
       <input type="text" name="display_name" required />
     </label>
     <label>Email
       <input type="email" name="email" required autocomplete="username" />
     </label>
-    <label>密碼（至少 6 碼）
+    <label>Password (at least 6 characters)
       <input type="password" name="password" required minlength="6" autocomplete="new-password" />
     </label>
     <div class="error" id="error-box"></div>
     <div class="success" id="success-box"></div>
-    <button type="submit">註冊</button>
-    <p class="auth-switch">已有帳號？<a href="/login">登入</a></p>
+    <button type="submit">Sign Up</button>
+    <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
   </form>
 </div>
 {% endblock %}

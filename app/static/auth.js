@@ -36,7 +36,7 @@ if (registerForm) {
           display_name: form.get("display_name"),
         }),
       });
-      successBox.textContent = "註冊成功，請等待管理員審核後再登入";
+      successBox.textContent = "Registration successful. Please wait for admin approval before logging in.";
       registerForm.reset();
     } catch (err) {
       errorBox.textContent = err.message;

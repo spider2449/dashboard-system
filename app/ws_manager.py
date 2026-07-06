@@ -4,7 +4,7 @@ from fastapi import WebSocket
 
 
 class ConnectionManager:
-    """管理已連線的 WebSocket 客戶端，依使用者可見的服務群組過濾推播內容。"""
+    """Manages connected WebSocket clients, filtering broadcast content by the service groups visible to each user."""
 
     def __init__(self) -> None:
         self._connections: dict[WebSocket, set[int] | None] = {}

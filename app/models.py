@@ -118,7 +118,7 @@ class Service(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
 
-    # 執行期狀態快取（避免每次都查歷史紀錄計算）
+    # Runtime status cache (avoids recomputing from history on every query)
     current_status: Mapped[str] = mapped_column(String(20), default="unknown")
     consecutive_fails: Mapped[int] = mapped_column(Integer, default=0)
     last_checked_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -169,7 +169,7 @@ class NotificationChannel(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     type: Mapped[str] = mapped_column(String(20))  # email/webhook
     name: Mapped[str] = mapped_column(String(100))
-    target: Mapped[str] = mapped_column(String(500))  # webhook URL 或 逗號分隔的收件 email
+    target: Mapped[str] = mapped_column(String(500))  # webhook URL or comma-separated recipient emails
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
     group_links: Mapped[list["NotificationChannelGroupMap"]] = relationship(

@@ -1,7 +1,7 @@
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from app.checker import purge_old_results, run_check_for_all_due
 from app.config import HISTORY_RETENTION_DAYS
+from app.services.monitoring import purge_old_results, run_check_for_all_due
 
 scheduler = AsyncIOScheduler()
 

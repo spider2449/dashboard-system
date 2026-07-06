@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}登入 - 服務監控 Dashboard{% endblock %}
+{% block title %}Sign In - Service Monitoring Dashboard{% endblock %}
 {% block content %}
 <div class="auth-wrap">
   <form class="auth-card" id="login-form">
-    <h1>登入</h1>
+    <h1>Sign In</h1>
     <label>Email
       <input type="email" name="email" required autocomplete="username" />
     </label>
-    <label>密碼
+    <label>Password
       <input type="password" name="password" required autocomplete="current-password" />
     </label>
     <div class="error" id="error-box"></div>
-    <button type="submit">登入</button>
-    <p class="auth-switch">還沒有帳號？<a href="/register">註冊</a></p>
+    <button type="submit">Sign In</button>
+    <p class="auth-switch">Don't have an account? <a href="/register">Sign up</a></p>
   </form>
 </div>
 {% endblock %}

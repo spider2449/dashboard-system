@@ -37,13 +37,13 @@ async function loadUsers() {
       <td>${u.display_name}</td>
       <td><span class="badge ${u.status}">${u.status}</span></td>
       <td>${u.tier_name ?? (u.is_admin ? "Admin" : "—")}</td>
-      <td>${u.is_admin ? "是" : "否"}</td>
+      <td>${u.is_admin ? "Yes" : "No"}</td>
       <td>
-        ${u.status === "pending" ? `<button data-act="approve" data-id="${u.id}">核准</button>` : ""}
-        ${u.status !== "disabled" ? `<button data-act="disable" data-id="${u.id}">停用</button>` : ""}
-        <button data-act="tier" data-id="${u.id}">指派階層</button>
-        <button data-act="reset" data-id="${u.id}">重設密碼</button>
-        <button data-act="delete" data-id="${u.id}">刪除</button>
+        ${u.status === "pending" ? `<button data-act="approve" data-id="${u.id}">Approve</button>` : ""}
+        ${u.status !== "disabled" ? `<button data-act="disable" data-id="${u.id}">Disable</button>` : ""}
+        <button data-act="tier" data-id="${u.id}">Assign Tier</button>
+        <button data-act="reset" data-id="${u.id}">Reset Password</button>
+        <button data-act="delete" data-id="${u.id}">Delete</button>
       </td>
     </tr>`
     )
@@ -63,27 +63,27 @@ async function handleUserAction(act, id, users) {
     await apiFetch(`/api/admin/users/${id}/disable`, { method: "POST" });
     loadUsers();
   } else if (act === "delete") {
-    if (!confirm(`確定刪除使用者 ${user.email}?`)) return;
+    if (!confirm(`Are you sure you want to delete user ${user.email}?`)) return;
     await apiFetch(`/api/admin/users/${id}`, { method: "DELETE" });
     loadUsers();
   } else if (act === "reset") {
-    const pw = prompt("輸入新密碼 (至少 6 碼)：");
+    const pw = prompt("Enter new password (at least 6 characters):");
     if (!pw) return;
     await apiFetch(`/api/admin/users/${id}/reset-password?new_password=${encodeURIComponent(pw)}`, { method: "POST" });
-    alert("密碼已重設");
+    alert("Password has been reset");
   } else if (act === "tier") {
     openModal(`
-      <h3>指派權限階層 - ${user.email}</h3>
-      <label>權限階層
+      <h3>Assign Permission Tier - ${user.email}</h3>
+      <label>Permission Tier
         <select id="tier-select">
-          <option value="">（無）</option>
+          <option value="">(None)</option>
           ${tiersCache.map((t) => `<option value="${t.id}" ${t.id === user.tier_id ? "selected" : ""}>${t.name}</option>`).join("")}
         </select>
       </label>
-      <label class="check-row"><input type="checkbox" id="is-admin-check" ${user.is_admin ? "checked" : ""}/> 設為管理員 (Admin)</label>
+      <label class="check-row"><input type="checkbox" id="is-admin-check" ${user.is_admin ? "checked" : ""}/> Set as Administrator (Admin)</label>
       <div class="modal-actions">
-        <button class="btn ghost" id="cancel-btn">取消</button>
-        <button class="btn" id="save-btn">儲存</button>
+        <button class="btn ghost" id="cancel-btn">Cancel</button>
+        <button class="btn" id="save-btn">Save</button>
       </div>
     `);
     document.getElementById("cancel-btn").onclick = closeModal;
@@ -108,22 +108,22 @@ async function loadTiers() {
   tbody.innerHTML = tiersCache
     .map((t) => {
       const caps = [
-        t.can_view && "檢視",
-        t.can_view_history && "歷史",
-        t.can_manual_check && "手動檢測",
-        t.can_customize && "自訂版面",
+        t.can_view && "View",
+        t.can_view_history && "History",
+        t.can_manual_check && "Manual Check",
+        t.can_customize && "Custom Layout",
       ]
         .filter(Boolean)
         .join(", ");
       const groupNames = t.group_ids.map((gid) => groupsCache.find((g) => g.id === gid)?.name).filter(Boolean).join(", ");
       return `
       <tr>
-        <td>${t.name}${t.is_builtin ? " (內建)" : ""}</td>
+        <td>${t.name}${t.is_builtin ? " (Built-in)" : ""}</td>
         <td>${t.level}</td>
         <td>${caps}</td>
         <td>${groupNames || "—"}</td>
         <td>
-          ${!t.is_builtin ? `<button data-act="edit" data-id="${t.id}">編輯</button><button data-act="delete" data-id="${t.id}">刪除</button>` : ""}
+          ${!t.is_builtin ? `<button data-act="edit" data-id="${t.id}">Edit</button><button data-act="delete" data-id="${t.id}">Delete</button>` : ""}
         </td>
       </tr>`;
     })
@@ -142,21 +142,21 @@ function openTierModal(tier) {
   const isNew = !tier;
   tier = tier || { name: "", level: 0, can_view: true, can_view_history: true, can_manual_check: false, can_customize: true, group_ids: [] };
   openModal(`
-    <h3>${isNew ? "新增" : "編輯"}權限階層</h3>
-    <label>名稱 <input id="t-name" value="${tier.name}" /></label>
-    <label>等級 <input id="t-level" type="number" value="${tier.level}" /></label>
-    <label class="check-row"><input type="checkbox" id="t-view" ${tier.can_view ? "checked" : ""}/> 可檢視服務狀態</label>
-    <label class="check-row"><input type="checkbox" id="t-history" ${tier.can_view_history ? "checked" : ""}/> 可檢視歷史圖表</label>
-    <label class="check-row"><input type="checkbox" id="t-manual" ${tier.can_manual_check ? "checked" : ""}/> 可手動觸發檢測</label>
-    <label class="check-row"><input type="checkbox" id="t-custom" ${tier.can_customize ? "checked" : ""}/> 可自訂 Dashboard 版面</label>
-    <label>可見服務群組
+    <h3>${isNew ? "Add" : "Edit"} Permission Tier</h3>
+    <label>Name <input id="t-name" value="${tier.name}" /></label>
+    <label>Level <input id="t-level" type="number" value="${tier.level}" /></label>
+    <label class="check-row"><input type="checkbox" id="t-view" ${tier.can_view ? "checked" : ""}/> Can view service status</label>
+    <label class="check-row"><input type="checkbox" id="t-history" ${tier.can_view_history ? "checked" : ""}/> Can view history charts</label>
+    <label class="check-row"><input type="checkbox" id="t-manual" ${tier.can_manual_check ? "checked" : ""}/> Can manually trigger checks</label>
+    <label class="check-row"><input type="checkbox" id="t-custom" ${tier.can_customize ? "checked" : ""}/> Can customize dashboard layout</label>
+    <label>Visible Service Groups
       <select id="t-groups" multiple size="4">
         ${groupsCache.map((g) => `<option value="${g.id}" ${tier.group_ids.includes(g.id) ? "selected" : ""}>${g.name}</option>`).join("")}
       </select>
     </label>
     <div class="modal-actions">
-      <button class="btn ghost" id="cancel-btn">取消</button>
-      <button class="btn" id="save-btn">儲存</button>
+      <button class="btn ghost" id="cancel-btn">Cancel</button>
+      <button class="btn" id="save-btn">Save</button>
     </div>
   `);
   document.getElementById("cancel-btn").onclick = closeModal;
@@ -179,7 +179,7 @@ function openTierModal(tier) {
 }
 
 async function deleteTier(tier) {
-  if (!confirm(`確定刪除階層 ${tier.name}?`)) return;
+  if (!confirm(`Are you sure you want to delete tier ${tier.name}?`)) return;
   await apiFetch(`/api/admin/tiers/${tier.id}`, { method: "DELETE" });
   loadTiers();
 }
@@ -192,12 +192,12 @@ async function loadGroups() {
   const tbody = document.querySelector("#groups-table tbody");
   tbody.innerHTML = groupsCache
     .map(
-      (g) => `<tr><td>${g.name}</td><td>${g.description}</td><td><button data-id="${g.id}">刪除</button></td></tr>`
+      (g) => `<tr><td>${g.name}</td><td>${g.description}</td><td><button data-id="${g.id}">Delete</button></td></tr>`
     )
     .join("");
   tbody.querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      if (!confirm("確定刪除此群組？其下服務也會受影響。")) return;
+      if (!confirm("Are you sure you want to delete this group? Services under it will also be affected.")) return;
       await apiFetch(`/api/admin/groups/${btn.dataset.id}`, { method: "DELETE" });
       loadGroups();
     });
@@ -231,11 +231,11 @@ async function loadServices() {
         <td>${s.check_type}</td>
         <td>${s.target}</td>
         <td><span class="status-dot status-${s.current_status}"></span></td>
-        <td>${s.enabled ? "是" : "否"}</td>
+        <td>${s.enabled ? "Yes" : "No"}</td>
         <td>
-          <button data-act="check" data-id="${s.id}">立即檢測</button>
-          <button data-act="edit" data-id="${s.id}">編輯</button>
-          <button data-act="delete" data-id="${s.id}">刪除</button>
+          <button data-act="check" data-id="${s.id}">Check Now</button>
+          <button data-act="edit" data-id="${s.id}">Edit</button>
+          <button data-act="delete" data-id="${s.id}">Delete</button>
         </td>
       </tr>`;
     })
@@ -246,7 +246,7 @@ async function loadServices() {
       const svc = servicesCache.find((s) => s.id === Number(btn.dataset.id));
       if (btn.dataset.act === "edit") openServiceModal(svc);
       else if (btn.dataset.act === "delete") {
-        if (!confirm(`確定刪除服務 ${svc.name}?`)) return;
+        if (!confirm(`Are you sure you want to delete service ${svc.name}?`)) return;
         await apiFetch(`/api/admin/services/${svc.id}`, { method: "DELETE" });
         loadServices();
       } else if (btn.dataset.act === "check") {
@@ -265,30 +265,30 @@ function openServiceModal(svc) {
     fail_threshold: 2, link_url: "", enabled: true, sort_order: 0,
   };
   openModal(`
-    <h3>${isNew ? "新增" : "編輯"}服務</h3>
-    <label>名稱 <input id="s-name" value="${svc.name}" /></label>
-    <label>描述 <input id="s-desc" value="${svc.description || ""}" /></label>
-    <label>群組
+    <h3>${isNew ? "Add" : "Edit"} Service</h3>
+    <label>Name <input id="s-name" value="${svc.name}" /></label>
+    <label>Description <input id="s-desc" value="${svc.description || ""}" /></label>
+    <label>Group
       <select id="s-group">${groupsCache.map((g) => `<option value="${g.id}" ${g.id === svc.group_id ? "selected" : ""}>${g.name}</option>`).join("")}</select>
     </label>
-    <label>檢測類型
+    <label>Check Type
       <select id="s-type">
         <option value="http" ${svc.check_type === "http" ? "selected" : ""}>HTTP(S)</option>
         <option value="tcp" ${svc.check_type === "tcp" ? "selected" : ""}>TCP</option>
         <option value="ping" ${svc.check_type === "ping" ? "selected" : ""}>Ping</option>
       </select>
     </label>
-    <label>目標 (URL 或 host:port) <input id="s-target" value="${svc.target}" /></label>
-    <label>預期狀態碼 (HTTP) <input id="s-expected" type="number" value="${svc.expected_status}" /></label>
-    <label>關鍵字比對 (選填) <input id="s-keyword" value="${svc.keyword || ""}" /></label>
-    <label>檢測間隔 (秒) <input id="s-interval" type="number" value="${svc.interval_sec}" /></label>
-    <label>逾時 (秒) <input id="s-timeout" type="number" value="${svc.timeout_sec}" /></label>
-    <label>失敗門檻 (次) <input id="s-fail" type="number" value="${svc.fail_threshold}" /></label>
-    <label>連結 URL (選填) <input id="s-link" value="${svc.link_url || ""}" /></label>
-    <label class="check-row"><input type="checkbox" id="s-enabled" ${svc.enabled ? "checked" : ""}/> 啟用</label>
+    <label>Target (URL or host:port) <input id="s-target" value="${svc.target}" /></label>
+    <label>Expected Status Code (HTTP) <input id="s-expected" type="number" value="${svc.expected_status}" /></label>
+    <label>Keyword Match (optional) <input id="s-keyword" value="${svc.keyword || ""}" /></label>
+    <label>Check Interval (seconds) <input id="s-interval" type="number" value="${svc.interval_sec}" /></label>
+    <label>Timeout (seconds) <input id="s-timeout" type="number" value="${svc.timeout_sec}" /></label>
+    <label>Failure Threshold (times) <input id="s-fail" type="number" value="${svc.fail_threshold}" /></label>
+    <label>Link URL (optional) <input id="s-link" value="${svc.link_url || ""}" /></label>
+    <label class="check-row"><input type="checkbox" id="s-enabled" ${svc.enabled ? "checked" : ""}/> Enabled</label>
     <div class="modal-actions">
-      <button class="btn ghost" id="cancel-btn">取消</button>
-      <button class="btn" id="save-btn">儲存</button>
+      <button class="btn ghost" id="cancel-btn">Cancel</button>
+      <button class="btn" id="save-btn">Save</button>
     </div>
   `);
   document.getElementById("cancel-btn").onclick = closeModal;
@@ -348,7 +348,7 @@ document.getElementById("smtp-form").addEventListener("submit", async (e) => {
       enabled: e.target.enabled.checked,
     }),
   });
-  alert("SMTP 設定已儲存");
+  alert("SMTP settings saved");
 });
 
 async function loadChannels() {
@@ -364,8 +364,8 @@ async function loadChannels() {
         <td>${c.type === "email" ? "Email" : "Webhook"}</td>
         <td>${c.target}</td>
         <td>${groupNames || "—"}</td>
-        <td>${c.enabled ? "是" : "否"}</td>
-        <td><button data-act="edit" data-id="${c.id}">編輯</button><button data-act="delete" data-id="${c.id}">刪除</button></td>
+        <td>${c.enabled ? "Yes" : "No"}</td>
+        <td><button data-act="edit" data-id="${c.id}">Edit</button><button data-act="delete" data-id="${c.id}">Delete</button></td>
       </tr>`;
     })
     .join("");
@@ -383,24 +383,24 @@ function openChannelModal(channel) {
   const isNew = !channel;
   channel = channel || { type: "webhook", name: "", target: "", enabled: true, group_ids: [] };
   openModal(`
-    <h3>${isNew ? "新增" : "編輯"}通知管道</h3>
-    <label>名稱 <input id="c-name" value="${channel.name}" /></label>
-    <label>類型
+    <h3>${isNew ? "Add" : "Edit"} Notification Channel</h3>
+    <label>Name <input id="c-name" value="${channel.name}" /></label>
+    <label>Type
       <select id="c-type">
         <option value="webhook" ${channel.type === "webhook" ? "selected" : ""}>Webhook</option>
         <option value="email" ${channel.type === "email" ? "selected" : ""}>Email</option>
       </select>
     </label>
-    <label id="c-target-label">目標 (Webhook URL 或 逗號分隔的 Email 清單) <input id="c-target" value="${channel.target}" /></label>
-    <label class="check-row"><input type="checkbox" id="c-enabled" ${channel.enabled ? "checked" : ""}/> 啟用</label>
-    <label>觸發的服務群組
+    <label id="c-target-label">Target (Webhook URL or comma-separated email list) <input id="c-target" value="${channel.target}" /></label>
+    <label class="check-row"><input type="checkbox" id="c-enabled" ${channel.enabled ? "checked" : ""}/> Enabled</label>
+    <label>Triggering Service Groups
       <select id="c-groups" multiple size="4">
         ${groupsCache.map((g) => `<option value="${g.id}" ${channel.group_ids.includes(g.id) ? "selected" : ""}>${g.name}</option>`).join("")}
       </select>
     </label>
     <div class="modal-actions">
-      <button class="btn ghost" id="cancel-btn">取消</button>
-      <button class="btn" id="save-btn">儲存</button>
+      <button class="btn ghost" id="cancel-btn">Cancel</button>
+      <button class="btn" id="save-btn">Save</button>
     </div>
   `);
   document.getElementById("cancel-btn").onclick = closeModal;
@@ -421,7 +421,7 @@ function openChannelModal(channel) {
 }
 
 async function deleteChannel(channel) {
-  if (!confirm(`確定刪除通知管道 ${channel.name}?`)) return;
+  if (!confirm(`Are you sure you want to delete notification channel ${channel.name}?`)) return;
   await apiFetch(`/api/admin/notification-channels/${channel.id}`, { method: "DELETE" });
   loadChannels();
 }
@@ -434,7 +434,7 @@ async function loadLogs() {
   const tbody = document.querySelector("#logs-table tbody");
   tbody.innerHTML = logs
     .map(
-      (l) => `<tr><td>${new Date(l.created_at).toLocaleString("zh-TW", { hour12: false })}</td><td>${l.actor_id ?? "—"}</td><td>${l.action}</td><td>${l.target}</td><td>${l.detail}</td></tr>`
+      (l) => `<tr><td>${new Date(l.created_at).toLocaleString("en-US", { hour12: false })}</td><td>${l.actor_id ?? "—"}</td><td>${l.action}</td><td>${l.target}</td><td>${l.detail}</td></tr>`
     )
     .join("");
 }
