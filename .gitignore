@@ -5,3 +5,5 @@ dashboard.db
 *.db
 .env
 data/
+.superpowers/
+.claude/worktrees/
