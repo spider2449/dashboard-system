@@ -36,64 +36,101 @@ function renderSummary() {
 }
 
 function renderGrid() {
-  const grid = document.getElementById("card-grid");
+  const container = document.getElementById("dashboard-groups");
   const list = orderedServices().filter((s) => editMode || isVisible(s.id));
-  grid.innerHTML = "";
+  container.innerHTML = "";
+
+  // Group services by group_id, preserving first-seen group order
+  // (the backend returns /api/services ordered by group.id ascending).
+  const groupOrder = [];
+  const groupsById = new Map();
   for (const s of list) {
-    const card = document.createElement("div");
-    card.className = "service-card";
-    card.draggable = editMode;
-    card.dataset.id = s.id;
-    const uptime = s.uptime_24h === null || s.uptime_24h === undefined ? "—" : `${s.uptime_24h}%`;
-    card.innerHTML = `
-      <div class="head">
-        <span class="name">${s.name}</span>
-        <span class="status-dot status-${s.current_status}" title="${STATUS_LABEL[s.current_status] || s.current_status}"></span>
-      </div>
-      <div class="group-tag">${s.group_name || ""}</div>
-      <div class="meta">
-        <span>Response ${s.last_response_ms ?? "—"} ms</span>
-        <span>24h Uptime ${uptime}</span>
-      </div>
-      <div class="meta"><span>${fmtTime(s.last_checked_at)}</span></div>
-      ${editMode ? `<label class="check-row"><input type="checkbox" class="hide-checkbox" ${isVisible(s.id) ? "checked" : ""}/> Show on dashboard</label>` : ""}
-      ${!editMode && canViewHistory ? `<div class="card-actions"><button class="history-btn" data-history-id="${s.id}">📈 History Trend</button></div>` : ""}
-    `;
-    if (!editMode && s.link_url) {
-      card.addEventListener("click", () => window.open(s.link_url, "_blank"));
+    if (!groupsById.has(s.group_id)) {
+      groupsById.set(s.group_id, { name: s.group_name || "Ungrouped", items: [] });
+      groupOrder.push(s.group_id);
     }
-    if (!editMode && canViewHistory) {
-      const historyBtn = card.querySelector(".history-btn");
-      historyBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openHistoryModal(s);
-      });
-    }
-    if (editMode) {
-      const checkbox = card.querySelector(".hide-checkbox");
-      checkbox.addEventListener("click", (e) => e.stopPropagation());
-      checkbox.addEventListener("change", () => {
-        const set = new Set(layout.visible_service_ids ?? services.map((x) => x.id));
-        if (checkbox.checked) set.add(s.id);
-        else set.delete(s.id);
-        layout.visible_service_ids = [...set];
-      });
-      card.addEventListener("dragstart", () => (draggingId = s.id));
-      card.addEventListener("dragover", (e) => e.preventDefault());
-      card.addEventListener("drop", (e) => {
-        e.preventDefault();
-        if (draggingId === null || draggingId === s.id) return;
-        const current = orderedServices().map((x) => x.id);
-        const from = current.indexOf(draggingId);
-        const to = current.indexOf(s.id);
-        current.splice(from, 1);
-        current.splice(to, 0, draggingId);
-        layout.order = current;
-        renderGrid();
-      });
-    }
-    grid.appendChild(card);
+    groupsById.get(s.group_id).items.push(s);
   }
+
+  for (const groupId of groupOrder) {
+    const group = groupsById.get(groupId);
+    const section = document.createElement("section");
+    section.className = "group-section";
+    section.dataset.groupId = groupId;
+
+    const heading = document.createElement("h3");
+    heading.className = "group-section-heading";
+    heading.textContent = group.name;
+    section.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "card-grid";
+    section.appendChild(grid);
+
+    for (const s of group.items) {
+      grid.appendChild(renderServiceCard(s));
+    }
+
+    container.appendChild(section);
+  }
+}
+
+function renderServiceCard(s) {
+  const card = document.createElement("div");
+  card.className = "service-card";
+  card.draggable = editMode;
+  card.dataset.id = s.id;
+  card.dataset.groupId = s.group_id;
+  const uptime = s.uptime_24h === null || s.uptime_24h === undefined ? "—" : `${s.uptime_24h}%`;
+  card.innerHTML = `
+    <div class="head">
+      <span class="name">${s.name}</span>
+      <span class="status-dot status-${s.current_status}" title="${STATUS_LABEL[s.current_status] || s.current_status}"></span>
+    </div>
+    <div class="meta">
+      <span>Response ${s.last_response_ms ?? "—"} ms</span>
+      <span>24h Uptime ${uptime}</span>
+    </div>
+    <div class="meta"><span>${fmtTime(s.last_checked_at)}</span></div>
+    ${editMode ? `<label class="check-row"><input type="checkbox" class="hide-checkbox" ${isVisible(s.id) ? "checked" : ""}/> Show on dashboard</label>` : ""}
+    ${!editMode && canViewHistory ? `<div class="card-actions"><button class="history-btn" data-history-id="${s.id}">📈 History Trend</button></div>` : ""}
+  `;
+  if (!editMode && s.link_url) {
+    card.addEventListener("click", () => window.open(s.link_url, "_blank"));
+  }
+  if (!editMode && canViewHistory) {
+    const historyBtn = card.querySelector(".history-btn");
+    historyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openHistoryModal(s);
+    });
+  }
+  if (editMode) {
+    const checkbox = card.querySelector(".hide-checkbox");
+    checkbox.addEventListener("click", (e) => e.stopPropagation());
+    checkbox.addEventListener("change", () => {
+      const set = new Set(layout.visible_service_ids ?? services.map((x) => x.id));
+      if (checkbox.checked) set.add(s.id);
+      else set.delete(s.id);
+      layout.visible_service_ids = [...set];
+    });
+    card.addEventListener("dragstart", () => (draggingId = s.id));
+    card.addEventListener("dragover", (e) => e.preventDefault());
+    card.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (draggingId === null || draggingId === s.id) return;
+      const draggedService = services.find((x) => x.id === draggingId);
+      if (!draggedService || draggedService.group_id !== s.group_id) return;
+      const current = orderedServices().map((x) => x.id);
+      const from = current.indexOf(draggingId);
+      const to = current.indexOf(s.id);
+      current.splice(from, 1);
+      current.splice(to, 0, draggingId);
+      layout.order = current;
+      renderGrid();
+    });
+  }
+  return card;
 }
 
 async function loadData() {
