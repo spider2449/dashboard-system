@@ -4,7 +4,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.deps import get_current_admin
 from app.models import User
-from app.schemas import GroupIn, NotificationChannelIn, ServiceIn, SmtpSettingsIn, TierIn, UserTierAssign
+from app.schemas import (
+    AdminUserCreate,
+    GroupIn,
+    NotificationChannelIn,
+    ServiceIn,
+    SmtpSettingsIn,
+    TierIn,
+    UserTierAssign,
+)
 from app.services import admin as admin_service
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(get_current_admin)])
@@ -17,6 +25,12 @@ async def list_users(db: AsyncSession = Depends(get_db)):
     return await admin_service.list_users(db)
 
 
+@router.post("/users")
+async def create_user(payload: AdminUserCreate, admin: User = Depends(get_current_admin), db: AsyncSession = Depends(get_db)):
+    user_id = await admin_service.create_user(db, admin, payload)
+    return {"id": user_id}
+
+
 @router.post("/users/{user_id}/approve")
 async def approve_user(user_id: int, admin: User = Depends(get_current_admin), db: AsyncSession = Depends(get_db)):
     await admin_service.approve_user(db, admin, user_id)
@@ -27,6 +41,12 @@ async def approve_user(user_id: int, admin: User = Depends(get_current_admin), d
 async def disable_user(user_id: int, admin: User = Depends(get_current_admin), db: AsyncSession = Depends(get_db)):
     await admin_service.disable_user(db, admin, user_id)
     return {"message": "Disabled"}
+
+
+@router.post("/users/{user_id}/enable")
+async def enable_user(user_id: int, admin: User = Depends(get_current_admin), db: AsyncSession = Depends(get_db)):
+    await admin_service.enable_user(db, admin, user_id)
+    return {"message": "Enabled"}
 
 
 @router.delete("/users/{user_id}")

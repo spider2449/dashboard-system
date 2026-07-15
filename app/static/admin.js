@@ -9,9 +9,6 @@ function closeModal() {
   modalBackdrop.classList.add("hidden");
   modalBody.innerHTML = "";
 }
-modalBackdrop.addEventListener("click", (e) => {
-  if (e.target === modalBackdrop) closeModal();
-});
 
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -40,7 +37,7 @@ async function loadUsers() {
       <td>${u.is_admin ? "Yes" : "No"}</td>
       <td>
         ${u.status === "pending" ? `<button data-act="approve" data-id="${u.id}">Approve</button>` : ""}
-        ${u.status !== "disabled" ? `<button data-act="disable" data-id="${u.id}">Disable</button>` : ""}
+        ${u.status === "disabled" ? `<button data-act="enable" data-id="${u.id}">Enable</button>` : `<button data-act="disable" data-id="${u.id}">Disable</button>`}
         <button data-act="tier" data-id="${u.id}">Assign Tier</button>
         <button data-act="reset" data-id="${u.id}">Reset Password</button>
         <button data-act="delete" data-id="${u.id}">Delete</button>
@@ -61,6 +58,9 @@ async function handleUserAction(act, id, users) {
     loadUsers();
   } else if (act === "disable") {
     await apiFetch(`/api/admin/users/${id}/disable`, { method: "POST" });
+    loadUsers();
+  } else if (act === "enable") {
+    await apiFetch(`/api/admin/users/${id}/enable`, { method: "POST" });
     loadUsers();
   } else if (act === "delete") {
     if (!confirm(`Are you sure you want to delete user ${user.email}?`)) return;
@@ -99,6 +99,50 @@ async function handleUserAction(act, id, users) {
     };
   }
 }
+
+function openUserModal() {
+  openModal(`
+    <h3>Add User</h3>
+    <label>Email <input id="u-email" type="email" required /></label>
+    <label>Display Name <input id="u-display-name" required /></label>
+    <label>Password (at least 6 characters) <input id="u-password" type="password" minlength="6" required /></label>
+    <label>Permission Tier
+      <select id="u-tier">
+        <option value="">(None)</option>
+        ${tiersCache.map((t) => `<option value="${t.id}">${t.name}</option>`).join("")}
+      </select>
+    </label>
+    <label class="check-row"><input type="checkbox" id="u-is-admin"/> Set as Administrator (Admin)</label>
+    <div class="modal-actions">
+      <button class="btn ghost" id="cancel-btn">Cancel</button>
+      <button class="btn" id="save-btn">Save</button>
+    </div>
+  `);
+  document.getElementById("cancel-btn").onclick = closeModal;
+  document.getElementById("save-btn").onclick = async () => {
+    const tierVal = document.getElementById("u-tier").value;
+    const payload = {
+      email: document.getElementById("u-email").value,
+      display_name: document.getElementById("u-display-name").value,
+      password: document.getElementById("u-password").value,
+      tier_id: tierVal ? Number(tierVal) : null,
+      is_admin: document.getElementById("u-is-admin").checked,
+    };
+    if (!payload.email || !payload.display_name || payload.password.length < 6) {
+      alert("Please fill in a valid email, display name, and a password of at least 6 characters.");
+      return;
+    }
+    try {
+      await apiFetch("/api/admin/users", { method: "POST", body: JSON.stringify(payload) });
+      closeModal();
+      loadUsers();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+}
+
+document.getElementById("new-user-btn").addEventListener("click", () => openUserModal());
 
 // ---------- Tiers ----------
 async function loadTiers() {
@@ -434,9 +478,15 @@ async function loadLogs() {
   const tbody = document.querySelector("#logs-table tbody");
   tbody.innerHTML = logs
     .map(
-      (l) => `<tr><td>${new Date(l.created_at).toLocaleString("en-US", { hour12: false })}</td><td>${l.actor_id ?? "—"}</td><td>${l.action}</td><td>${l.target}</td><td>${l.detail}</td></tr>`
+      (l) => `<tr><td>${new Date(asUtcIso(l.created_at)).toLocaleString("en-US", { hour12: false })}</td><td>${l.actor_id ?? "—"}</td><td>${l.action}</td><td>${l.target}</td><td>${l.detail}</td></tr>`
     )
     .join("");
+}
+
+// Backend sends naive UTC datetimes (no timezone suffix); mark them as UTC
+// explicitly so the browser doesn't misinterpret them as local time.
+function asUtcIso(iso) {
+  return /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : iso + "Z";
 }
 
 async function init() {

@@ -2,7 +2,13 @@ const STATUS_LABEL = { up: "Up", down: "Down", degraded: "Degraded", unknown: "U
 
 function fmtTime(iso) {
   if (!iso) return "Not checked yet";
-  return new Date(iso).toLocaleString("en-US", { hour12: false });
+  return new Date(asUtcIso(iso)).toLocaleString("en-US", { hour12: false });
+}
+
+// Backend sends naive UTC datetimes (no timezone suffix); mark them as UTC
+// explicitly so the browser doesn't misinterpret them as local time.
+function asUtcIso(iso) {
+  return /[zZ]|[+-]\d{2}:\d{2}$/.test(iso) ? iso : iso + "Z";
 }
 
 async function loadServiceDetail() {

@@ -49,6 +49,14 @@ class UserTierAssign(BaseModel):
     is_admin: bool = False
 
 
+class AdminUserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=6, max_length=128)
+    display_name: str = Field(min_length=1, max_length=100)
+    tier_id: int | None = None
+    is_admin: bool = False
+
+
 class LayoutSave(BaseModel):
     visible_service_ids: list[int]
     order: list[int] = []

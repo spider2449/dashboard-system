@@ -13,7 +13,15 @@ from app.repositories import notifications as notification_repo
 from app.repositories import services as service_repo
 from app.repositories import tiers as tier_repo
 from app.repositories import users as user_repo
-from app.schemas import GroupIn, NotificationChannelIn, ServiceIn, SmtpSettingsIn, TierIn, UserTierAssign
+from app.schemas import (
+    AdminUserCreate,
+    GroupIn,
+    NotificationChannelIn,
+    ServiceIn,
+    SmtpSettingsIn,
+    TierIn,
+    UserTierAssign,
+)
 from app.security import hash_password
 
 
@@ -21,6 +29,7 @@ from app.security import hash_password
 
 async def list_users(db: AsyncSession) -> list[dict]:
     users = await user_repo.list_with_tier(db)
+    users = [u for u in users if not u.email.startswith("admin@")]
     return [
         {
             "id": u.id,
@@ -34,6 +43,24 @@ async def list_users(db: AsyncSession) -> list[dict]:
         }
         for u in users
     ]
+
+
+async def create_user(db: AsyncSession, admin: User, payload: AdminUserCreate) -> int:
+    if await user_repo.get_by_email(db, payload.email):
+        raise InvalidInputError("This email is already registered")
+    user = User(
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        display_name=payload.display_name,
+        status="active",
+        tier_id=payload.tier_id,
+        is_admin=payload.is_admin,
+    )
+    db.add(user)
+    await db.flush()
+    audit_repo.log(db, admin.id, "create_user", target=payload.email)
+    await db.commit()
+    return user.id
 
 
 async def _get_user_or_404(db: AsyncSession, user_id: int) -> User:
@@ -54,6 +81,13 @@ async def disable_user(db: AsyncSession, admin: User, user_id: int) -> None:
     user = await _get_user_or_404(db, user_id)
     user.status = "disabled"
     audit_repo.log(db, admin.id, "disable_user", target=user.email)
+    await db.commit()
+
+
+async def enable_user(db: AsyncSession, admin: User, user_id: int) -> None:
+    user = await _get_user_or_404(db, user_id)
+    user.status = "active"
+    audit_repo.log(db, admin.id, "enable_user", target=user.email)
     await db.commit()
 
 
