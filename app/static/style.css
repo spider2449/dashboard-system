@@ -83,6 +83,12 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
+.group-section { margin-bottom: 28px; }
+.group-section-heading {
+  font-size: 14px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .04em;
+  margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
 .service-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
   box-shadow: var(--shadow); cursor: pointer; transition: transform .1s;
