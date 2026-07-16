@@ -9,6 +9,7 @@ Endpoints:
     GET /health   -> 200 OK (when healthy), or 503 (when simulating failure)
     GET /toggle   -> toggle healthy/failed state, returns current state
     GET /slow     -> delays 3 seconds before responding, useful for testing timeouts (timeout_sec)
+    GET /info     -> returns service information and list of endpoints
 
 Use these when adding a service in the Dashboard:
     check_type = http
@@ -46,6 +47,21 @@ class Handler(BaseHTTPRequestHandler):
 
             time.sleep(3)
             self._send(200, "slow OK")
+        elif self.path == "/info":
+            import datetime
+
+            info = (
+                "Test Service Info\n"
+                "=================\n"
+                f"healthy={state['healthy']}\n"
+                f"current_datetime={datetime.datetime.now()}\n"
+                "endpoints:\n"
+                "  GET /health  - health check (200 OK or 503 SIMULATED DOWN)\n"
+                "  GET /toggle  - toggle healthy/failed state\n"
+                "  GET /slow    - delays 3 seconds (timeout test)\n"
+                "  GET /info    - this information\n"
+            )
+            self._send(200, info)
         else:
             self._send(404, "not found")
 
@@ -60,4 +76,5 @@ if __name__ == "__main__":
     print(f"  Health check: http://127.0.0.1:{port}/health")
     print(f"  Toggle failure: http://127.0.0.1:{port}/toggle")
     print(f"  Simulated timeout: http://127.0.0.1:{port}/slow")
+    print(f"  Service info: http://127.0.0.1:{port}/info")
     server.serve_forever()
